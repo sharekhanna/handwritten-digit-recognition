@@ -4,6 +4,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 import tensorflow as tf
 import numpy as np
 import io
+import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -11,11 +12,21 @@ MODEL_PATH = BASE_DIR / "handwritten_digit_model.keras"
 
 app = FastAPI(title="Handwritten Digit Recognition API")
 
-# For local development only. Replace with your exact frontend origin
-# before production deployment.
+# Exact frontend origins allowed to call this API (no trailing slash).
+# Override on Railway with ALLOWED_ORIGINS="https://a.com,https://b.com".
+DEFAULT_ORIGINS = [
+    "http://localhost:3000",
+    "https://robust-enjoyment-production-8df0cc5b.up.railway.app",
+]
+ALLOWED_ORIGINS = [
+    o.strip()
+    for o in os.getenv("ALLOWED_ORIGINS", ",".join(DEFAULT_ORIGINS)).split(",")
+    if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
